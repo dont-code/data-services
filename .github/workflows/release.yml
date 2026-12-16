@@ -74,9 +74,9 @@ jobs:
         key: ${{ secrets.COLLINFR_DEPLOY_PRIVATE_KEY }}
         passphrase: ${{ secrets.COLLINFR_DEPLOY_PASSPHRASE }}
         source: "target/data-services-runner.jar"
-        target: "/var/www/html/${{env.app_id}}/services"
+        target: "/var/www/${{env.app_id}}/services"
         strip_components: 1
-    - name: Restart test
+    - name: Install jar and restart service
       uses: appleboy/ssh-action@master
       with:
         host: ${{vars.COLLINFR_DEPLOY_HOST}}
@@ -84,5 +84,13 @@ jobs:
         username: ${{env.app_id}}
         key: ${{ secrets.COLLINFR_DEPLOY_PRIVATE_KEY }}
         passphrase: ${{ secrets.COLLINFR_DEPLOY_PASSPHRASE }}
-        script:
-          sudo -u ${{env.app_id}} /var/www/html/${{env.app_id}}/restart-service.sh data-services
+        script: |
+          set -euo pipefail
+          install_dir="/var/www/${{env.app_id}}"
+          # systemd runs "$install_dir/services/data-services.jar"; the build
+          # produces a runnable "data-services-runner.jar", so rename in place.
+          mv -f "$install_dir/services/data-services-runner.jar" \
+                "$install_dir/services/data-services.jar"
+          # Restarts every unit of this app (data + project); the script is
+          # allowed through sudoers for "systemctl restart <app>-*".
+          "$install_dir/restart-services.sh"
