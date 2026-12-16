@@ -85,7 +85,7 @@ jobs:
         key: ${{ secrets.COLLINFR_DEPLOY_PRIVATE_KEY }}
         passphrase: ${{ secrets.COLLINFR_DEPLOY_PASSPHRASE }}
         script: |
-          set -euo pipefail
+          set -eu
           install_dir="/var/www/${{env.app_id}}"
           # systemd runs "$install_dir/services/data-services.jar"; the build
           # produces a runnable "data-services-runner.jar", so rename in place.
